@@ -1,0 +1,26 @@
+{
+  "name": "rp-gishari-fyp-supervision",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RP Gishari final-year project supervision and digital repository system",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0",
+    "typescript": "5.9.3"
+  }
+}

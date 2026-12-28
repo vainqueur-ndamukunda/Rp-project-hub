@@ -1,0 +1,3 @@
+-- Intentionally minimal.
+-- Institutional reference data is seeded by migrations (see 0011_seed_gishari_institutional_data.sql).
+-- Do NOT add fake trainees, supervisors, projects, submissions, messages, or dashboard statistics here.
