@@ -4,6 +4,10 @@ import { AppShell, RequireAuth, RoleGate } from './pages/AppShell';
 import { ClaimPage } from './pages/ClaimPage';
 import { DashboardHome } from './pages/DashboardHome';
 import { AssignmentsPage } from './pages/AssignmentsPage';
+import { ChapterTemplatesPage } from './pages/ChapterTemplatesPage';
+import { MyProjectPage } from './pages/MyProjectPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StaffLoginPage } from './pages/StaffLoginPage';
 import { SupervisorsPage } from './pages/SupervisorsPage';
@@ -27,6 +31,23 @@ export function App() {
         >
           <Route index element={<DashboardHome />} />
           <Route
+            path="project"
+            element={
+              <RoleGate roles={['TRAINEE']}>
+                <MyProjectPage />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="projects"
+            element={
+              <RoleGate roles={['ADMIN', 'HOD', 'SUPERVISOR']}>
+                <ProjectsPage />
+              </RoleGate>
+            }
+          />
+          <Route path="projects/:projectId" element={<ProjectDetailPage />} />
+          <Route
             path="trainees"
             element={
               <RoleGate roles={['HOD', 'ADMIN']}>
@@ -47,6 +68,14 @@ export function App() {
             element={
               <RoleGate roles={['HOD', 'ADMIN']}>
                 <AssignmentsPage />
+              </RoleGate>
+            }
+          />
+          <Route
+            path="chapter-templates"
+            element={
+              <RoleGate roles={['HOD', 'ADMIN']}>
+                <ChapterTemplatesPage />
               </RoleGate>
             }
           />

@@ -8,11 +8,15 @@ import { validateEnvironment } from './common/config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { SupabaseModule } from './supabase/supabase.module';
 import { CleanupQueueModule } from './storage-cleanup/cleanup-queue.module';
+import { Phase4WorkerModule } from './storage-cleanup/phase4-worker.module';
 import { AuthModule } from './auth/auth.module';
 import { AdminModule } from './admin/admin.module';
 import { HodModule } from './hod/hod.module';
 import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './common/audit/audit.module';
+import { ProjectsModule } from './projects/projects.module';
+import { ChapterTemplatesModule } from './chapter-templates/chapter-templates.module';
+import { SubmissionsModule } from './submissions/submissions.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -42,6 +46,10 @@ import { HealthController } from './health/health.controller';
     AuthModule,
     AdminModule,
     HodModule,
+    ProjectsModule,
+    ChapterTemplatesModule,
+    SubmissionsModule,
+    Phase4WorkerModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

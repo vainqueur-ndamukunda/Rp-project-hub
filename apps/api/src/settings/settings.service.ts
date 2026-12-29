@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service';
+import { normalizeSubmissionPolicy, SubmissionPolicy } from './submission-policy';
 
 @Injectable()
 export class SettingsService {
@@ -41,5 +42,26 @@ export class SettingsService {
   async getMaxWorkload(client?: PoolClient): Promise<number> {
     const value = await this.getJson<unknown>('assignment.max_workload', client);
     return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 15;
+  }
+
+  /** Typed Phase 4 upload/submission/conversion policy with conservative technical fallbacks. */
+  async getSubmissionPolicy(client?: PoolClient): Promise<SubmissionPolicy> {
+    const runner = client ?? this.db.getPool();
+    const result = await runner.query<{ key: string; value: unknown }>(
+      `SELECT key, value FROM public.system_settings
+       WHERE key IN (
+         'upload.max_file_size_bytes',
+         'upload.allowed_extensions',
+         'submission.allow_replace_while_pending',
+         'conversion.mode'
+       )`,
+    );
+    const byKey = new Map(result.rows.map((row) => [row.key, row.value]));
+    return normalizeSubmissionPolicy({
+      maxFileSizeBytes: byKey.get('upload.max_file_size_bytes'),
+      allowedExtensions: byKey.get('upload.allowed_extensions'),
+      allowReplaceWhilePending: byKey.get('submission.allow_replace_while_pending'),
+      conversionMode: byKey.get('conversion.mode'),
+    });
   }
 }

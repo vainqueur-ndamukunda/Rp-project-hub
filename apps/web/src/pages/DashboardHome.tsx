@@ -5,15 +5,25 @@ import { Badge, Card, PageHeader } from '../components/ui';
 
 const QUICK_LINKS: Record<string, { to: string; title: string; description: string }[]> = {
   ADMIN: [
+    { to: '/app/projects', title: 'Projects', description: 'Browse all final-year projects, their chapters, submissions and status history.' },
+    { to: '/app/chapter-templates', title: 'Chapter templates', description: 'Configure department and offering-specific chapters copied into new projects.' },
     { to: '/app/trainees', title: 'Trainees & import', description: 'Register trainees individually or import them from CSV with preview validation.' },
     { to: '/app/supervisors', title: 'Supervisors', description: 'Register supervisors and inspect active supervision workload.' },
     { to: '/app/assignments', title: 'Assignments', description: 'Assign or reassign supervisors individually or in bulk with rollback safety.' },
-    { to: '/app/settings', title: 'Institution settings', description: 'Configure institutional email domains and review policy settings.' },
+    { to: '/app/settings', title: 'Institution settings', description: 'Configure institutional email domains and the submission/upload policy.' },
   ],
   HOD: [
+    { to: '/app/projects', title: 'Projects', description: 'Follow final-year projects in your department and review chapter submissions.' },
+    { to: '/app/chapter-templates', title: 'Chapter templates', description: 'Configure the chapters copied into your department’s new projects.' },
     { to: '/app/trainees', title: 'Trainees & import', description: 'Register trainees for your department or import them from CSV.' },
     { to: '/app/supervisors', title: 'Supervisors', description: 'Register supervisors in your department and track workload.' },
     { to: '/app/assignments', title: 'Assignments', description: 'Assign supervisors to trainees with eligibility and workload checks.' },
+  ],
+  SUPERVISOR: [
+    { to: '/app/projects', title: 'Projects', description: 'View the projects of trainees actively assigned to you and open their current submissions.' },
+  ],
+  TRAINEE: [
+    { to: '/app/project', title: 'My project', description: 'Create your project, upload chapter files, submit the final book and track statuses.' },
   ],
 };
 
@@ -129,8 +139,8 @@ export function DashboardHome() {
       ) : (
         <Card title="What's next">
           <p className="text-sm text-slate-600">
-            Account activation is complete. Project chapters, submissions, reviews and the repository are delivered in the
-            subsequent phases of this system; nothing is simulated on this dashboard.
+            Use the navigation above to open the sections available for your role. Nothing on this dashboard is
+            simulated; every figure and action is backed by the API.
           </p>
         </Card>
       )}

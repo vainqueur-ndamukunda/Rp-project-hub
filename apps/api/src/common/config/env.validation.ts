@@ -1,5 +1,5 @@
 import { plainToInstance, Type } from 'class-transformer';
-import { IsBooleanString, IsInt, IsNotEmpty, IsOptional, IsString, Min, validateSync } from 'class-validator';
+import { IsBooleanString, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
 
 export class EnvironmentVariables {
   @IsString() @IsNotEmpty() SUPABASE_URL!: string;
@@ -14,12 +14,19 @@ export class EnvironmentVariables {
   @IsOptional() @IsString() API_PREFIX?: string;
   @IsOptional() @IsString() CORS_ORIGINS?: string;
   @IsOptional() @IsString() SUBMISSIONS_BUCKET?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(60) SIGNED_URL_TTL_SECONDS?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(60) @Max(300) SIGNED_URL_TTL_SECONDS?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) STAGING_UPLOAD_TTL_HOURS?: number;
   @IsOptional() @IsString() CONVERSION_MODE?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1000) CONVERSION_TIMEOUT_MS?: number;
+  @IsOptional() @IsString() SOFFICE_BINARY_PATH?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1000) CONVERSION_POLL_MS?: number;
   @IsOptional() @IsBooleanString() CLEANUP_ENABLED?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1000) CLEANUP_INTERVAL_MS?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) CLEANUP_LOCK_MINUTES?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) CLEANUP_MAX_ATTEMPTS?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) CLEANUP_BATCH_SIZE?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) CLEANUP_BACKOFF_CAP_SECONDS?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) CLEANUP_DONE_RETENTION_DAYS?: number;
 }
 
 export function validateEnvironment(config: Record<string, unknown>): EnvironmentVariables {

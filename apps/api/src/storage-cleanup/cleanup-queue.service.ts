@@ -49,6 +49,27 @@ export class CleanupQueueService {
   }
 
   /**
+   * Best-effort insertion outside an existing transaction (e.g. orphan cleanup after a
+   * swap transaction rolled back). Duplicate active intents are ignored.
+   */
+  async enqueueDetached(
+    bucket: string,
+    paths: readonly string[],
+    reason: CleanupReason,
+    maxAttempts = 10,
+  ): Promise<void> {
+    const uniquePaths = [...new Set(paths.filter((path) => path.length > 0))];
+    for (const path of uniquePaths) {
+      await this.db.query(
+        `INSERT INTO public.storage_cleanup_queue (bucket, path, reason, max_attempts)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT DO NOTHING`,
+        [bucket, path, reason, maxAttempts],
+      );
+    }
+  }
+
+  /**
    * Short claim transaction. Reclaims PROCESSING rows whose lock expired (worker crash)
    * and picks PENDING rows due for retry, using FOR UPDATE SKIP LOCKED so multiple
    * workers never claim the same row. Callers perform Storage API calls AFTER this returns.

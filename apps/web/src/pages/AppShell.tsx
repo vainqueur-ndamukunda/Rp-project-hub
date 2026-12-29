@@ -51,9 +51,12 @@ export function RoleGate({ roles, children }: { roles: UserRole[]; children: Rea
 
 const NAV_ITEMS: { to: string; label: string; roles: UserRole[]; end?: boolean }[] = [
   { to: '/app', label: 'Overview', roles: ['ADMIN', 'HOD', 'SUPERVISOR', 'TRAINEE'], end: true },
+  { to: '/app/project', label: 'My project', roles: ['TRAINEE'] },
+  { to: '/app/projects', label: 'Projects', roles: ['ADMIN', 'HOD', 'SUPERVISOR'] },
   { to: '/app/trainees', label: 'Trainees & import', roles: ['ADMIN', 'HOD'] },
   { to: '/app/supervisors', label: 'Supervisors', roles: ['ADMIN', 'HOD'] },
   { to: '/app/assignments', label: 'Assignments', roles: ['ADMIN', 'HOD'] },
+  { to: '/app/chapter-templates', label: 'Chapter templates', roles: ['HOD', 'ADMIN'] },
   { to: '/app/settings', label: 'Institution settings', roles: ['ADMIN'] },
 ];
 

@@ -109,7 +109,7 @@ describeIntegration('Phase 2: RLS, private storage and institutional migrations'
   });
 
   it('denies anon direct access to user tables, queue tables and private storage objects', async () => {
-    for (const table of ['trainees', 'projects', 'project_submissions', 'storage_cleanup_queue', 'staging_uploads', 'audit_logs']) {
+    for (const table of ['trainees', 'projects', 'project_submissions', 'storage_cleanup_queue', 'staging_uploads', 'audit_logs', 'submission_conversion_jobs']) {
       const { data } = await anon.from(table).select('*');
       expect(data ?? []).toHaveLength(0);
     }
@@ -133,6 +133,25 @@ describeIntegration('Phase 2: RLS, private storage and institutional migrations'
     expect(stagingRows ?? []).toHaveLength(0);
     const { data: auditRows } = await admin.from('audit_logs').select('*');
     expect(auditRows ?? []).toHaveLength(0);
+
+    const { data: jobRows, error: jobError } = await admin.from('submission_conversion_jobs').select('*');
+    expect(jobRows ?? []).toHaveLength(0);
+    expect(jobError).toBeNull();
+    const { error: jobInsertError } = await admin.from('submission_conversion_jobs').insert({
+      project_id: '00000000-0000-4000-8000-000000000001',
+      chapter_id: '00000000-0000-4000-8000-000000000002',
+      submission_id: '00000000-0000-4000-8000-000000000003',
+      submitted_by: adminId,
+      kind: 'CHAPTER',
+      file_name: 'blocked.docx',
+      original_path: 'tmp/x/blocked.docx',
+      review_pdf_path: 'tmp/x/review.pdf',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      file_size: 123,
+      checksum_sha256: 'a'.repeat(64),
+    });
+    expect(jobInsertError).not.toBeNull();
+    expect(jobInsertError?.code).toBe('42501');
   });
 
   it('allows HOD to read institutional reference data but not internal queue/audit tables', async () => {

@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { AdminService } from './admin.service';
-import { UpdateEmailDomainsDto } from './dto/admin.dto';
+import { UpdateEmailDomainsDto, UpdatePolicySettingDto } from './dto/admin.dto';
 
 @ApiTags('admin')
 @ApiBearerAuth()
@@ -21,5 +21,14 @@ export class AdminController {
   @Put('settings/institutional-email-domains')
   setInstitutionalEmailDomains(@CurrentUser() user: AuthUser, @Body() dto: UpdateEmailDomainsDto) {
     return this.admin.setInstitutionalEmailDomains(user, dto.domains);
+  }
+
+  @Put('settings/:key')
+  updatePolicySetting(
+    @CurrentUser() user: AuthUser,
+    @Param('key') key: string,
+    @Body() dto: UpdatePolicySettingDto,
+  ) {
+    return this.admin.updatePolicySetting(user, key, dto.value);
   }
 }

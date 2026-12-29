@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { apiRequest, errorMessage } from '../lib/api';
 import { useAdminSettings } from '../lib/hooks';
 import { Alert, Badge, Button, Card, EmptyState, Field, PageHeader, Spinner, TextArea } from '../components/ui';
+import { SubmissionPolicyCard } from '../components/SubmissionPolicyCard';
 
 export function SettingsPage() {
   const { session } = useAuth();
@@ -123,6 +124,8 @@ export function SettingsPage() {
           </div>
         </div>
       </Card>
+
+      <SubmissionPolicyCard settings={settingsQuery.data} loading={settingsQuery.isPending} token={token} />
 
       <Card title="All system settings" description="Read-only view of configurable policy settings stored in public.system_settings.">
         {settingsQuery.isPending ? (

@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuthUser } from '../auth/auth.types';
 import { AuditService } from '../common/audit/audit.service';
 import { DatabaseService } from '../database/database.service';
+import { normalizePolicySetting, PHASE4_POLICY_KEYS } from '../settings/submission-policy';
 
 @Injectable()
 export class AdminService {
@@ -36,6 +37,38 @@ export class AdminService {
         client,
       );
       return { key: 'auth.institutional_email_domains', value: normalized };
+    });
+  }
+
+  async updatePolicySetting(user: AuthUser, key: string, value: unknown) {
+    if (!(PHASE4_POLICY_KEYS as readonly string[]).includes(key)) {
+      throw new NotFoundException('Unknown or non-editable setting');
+    }
+    let normalized: unknown;
+    try {
+      normalized = normalizePolicySetting(key, value);
+    } catch (err) {
+      throw new BadRequestException(err instanceof Error ? err.message : 'Invalid setting value');
+    }
+    return this.db.withTransaction(async (client) => {
+      const existing = await client.query('SELECT key FROM public.system_settings WHERE key = $1', [key]);
+      if (!existing.rowCount) throw new NotFoundException('Setting not found');
+      await client.query(
+        `UPDATE public.system_settings
+         SET value = $1::jsonb, updated_by = $2, updated_at = now()
+         WHERE key = $3`,
+        [JSON.stringify(normalized), user.id, key],
+      );
+      await this.audit.write(
+        {
+          actorProfileId: user.id,
+          action: 'SYSTEM_SETTING_UPDATED',
+          entityType: 'SYSTEM_SETTING',
+          metadata: { key, value: normalized },
+        },
+        client,
+      );
+      return { key, value: normalized };
     });
   }
 }
