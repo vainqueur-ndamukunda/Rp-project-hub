@@ -1,11 +1,16 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import dotenv from 'dotenv';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import jwt from 'jsonwebtoken';
 import { Pool } from 'pg';
 
-dotenv.config({ path: join(__dirname, '../../.env') });
+const integrationEnvPath =
+  process.env.INTEGRATION_ENV_PATH ??
+  (existsSync(join(__dirname, '../../.env.local'))
+    ? join(__dirname, '../../.env.local')
+    : join(__dirname, '../../.env'));
+dotenv.config({ path: integrationEnvPath });
 
 // Accept both our .env names and `supabase status -o env` names.
 const url = process.env.SUPABASE_URL ?? process.env.API_URL;
@@ -14,7 +19,10 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_
 const jwtSecret = process.env.SUPABASE_JWT_SECRET ?? process.env.JWT_SECRET;
 const databaseUrl = process.env.DATABASE_URL ?? process.env.DB_URL;
 
-const hasIntegrationEnv = Boolean(url && anonKey && serviceKey && jwtSecret && databaseUrl);
+const isLocalSupabase = Boolean(url && /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url));
+const hasIntegrationEnv =
+  Boolean(url && anonKey && serviceKey && jwtSecret && databaseUrl) &&
+  (isLocalSupabase || process.env.ALLOW_HOSTED_INTEGRATION_TESTS === 'true');
 const describeIntegration = hasIntegrationEnv ? describe : describe.skip;
 
 const EEE_DEPARTMENT_ID = '20000000-0000-0000-0000-000000000001';

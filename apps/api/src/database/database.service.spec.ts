@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const mockPool = {
   query: vi.fn(),
@@ -17,6 +20,7 @@ vi.mock('pg', () => ({
   }),
 }));
 
+import { Pool } from 'pg';
 import { DatabaseService } from './database.service';
 
 describe('DatabaseService', () => {
@@ -59,5 +63,40 @@ describe('DatabaseService', () => {
     ).rejects.toThrow('swap failed');
     expect(mockClient.query.mock.calls.map((c) => c[0])).toEqual(['BEGIN', 'ROLLBACK']);
     expect(mockClient.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses strict SSL and loads the configured CA certificate for hosted databases', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rp-db-ca-'));
+    const caPath = join(dir, 'ca.crt');
+    const caPem = '-----BEGIN CERTIFICATE-----\nTEST-CA\n-----END CERTIFICATE-----\n';
+    try {
+      writeFileSync(caPath, caPem, 'utf8');
+      const sslConfig = {
+        getOrThrow: vi.fn(() => 'postgresql://localhost/test'),
+        get: vi.fn((key: string) => {
+          if (key === 'DATABASE_SSL') return 'true';
+          if (key === 'DATABASE_SSL_CA_PATH') return caPath;
+          return undefined;
+        }),
+      } as unknown as ConfigService;
+      new DatabaseService(sslConfig);
+      expect(Pool).toHaveBeenLastCalledWith(
+        expect.objectContaining({ ssl: { rejectUnauthorized: true, ca: caPem } }),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects a missing SSL CA certificate file', () => {
+    const sslConfig = {
+      getOrThrow: vi.fn(() => 'postgresql://localhost/test'),
+      get: vi.fn((key: string) => {
+        if (key === 'DATABASE_SSL') return 'true';
+        if (key === 'DATABASE_SSL_CA_PATH') return join(tmpdir(), 'rp-missing-ca-file.crt');
+        return undefined;
+      }),
+    } as unknown as ConfigService;
+    expect(() => new DatabaseService(sslConfig)).toThrow('Failed to read DATABASE_SSL_CA_PATH');
   });
 });

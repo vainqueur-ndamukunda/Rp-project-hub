@@ -9,6 +9,7 @@ export class EnvironmentVariables {
   @IsString() @IsNotEmpty() DATABASE_URL!: string;
 
   @IsOptional() @IsBooleanString() DATABASE_SSL?: string;
+  @IsOptional() @IsString() DATABASE_SSL_CA_PATH?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) DATABASE_POOL_MAX?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) PORT?: number;
   @IsOptional() @IsString() API_PREFIX?: string;

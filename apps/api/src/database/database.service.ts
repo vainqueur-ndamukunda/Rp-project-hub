@@ -1,5 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 
 @Injectable()
@@ -8,9 +10,26 @@ export class DatabaseService implements OnModuleDestroy {
   private readonly pool: Pool;
 
   constructor(config: ConfigService) {
+    const sslEnabled = config.get<string>('DATABASE_SSL') === 'true';
+    const caPath = config.get<string>('DATABASE_SSL_CA_PATH');
+    let ssl: false | { rejectUnauthorized: true; ca?: string } = false;
+    if (sslEnabled) {
+      if (caPath) {
+        const resolvedCaPath = resolve(process.cwd(), caPath);
+        try {
+          ssl = { rejectUnauthorized: true, ca: readFileSync(resolvedCaPath, 'utf8') };
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          throw new Error(`Failed to read DATABASE_SSL_CA_PATH (${resolvedCaPath}): ${message}`);
+        }
+      } else {
+        ssl = { rejectUnauthorized: true };
+      }
+    }
+
     this.pool = new Pool({
       connectionString: config.getOrThrow<string>('DATABASE_URL'),
-      ssl: config.get<string>('DATABASE_SSL') === 'true' ? { rejectUnauthorized: true } : false,
+      ssl,
       max: Number(config.get<string>('DATABASE_POOL_MAX') ?? 10),
     });
   }

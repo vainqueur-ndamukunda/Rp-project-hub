@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import dotenv from 'dotenv';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
@@ -9,14 +10,22 @@ import request from 'supertest';
 import JSZip from 'jszip';
 import { vi } from 'vitest';
 
-dotenv.config({ path: join(__dirname, '../../.env') });
+const integrationEnvPath =
+  process.env.INTEGRATION_ENV_PATH ??
+  (existsSync(join(__dirname, '../../.env.local'))
+    ? join(__dirname, '../../.env.local')
+    : join(__dirname, '../../.env'));
+dotenv.config({ path: integrationEnvPath });
 
 const url = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const databaseUrl = process.env.DATABASE_URL;
 
-const hasEnv = Boolean(url && anonKey && serviceKey && databaseUrl);
+const isLocalSupabase = Boolean(url && /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url));
+const hasEnv =
+  Boolean(url && anonKey && serviceKey && databaseUrl) &&
+  (isLocalSupabase || process.env.ALLOW_HOSTED_INTEGRATION_TESTS === 'true');
 const describeIntegration = hasEnv ? describe : describe.skip;
 
 const TEST_PASSWORD = 'Phase4TestPassword!';

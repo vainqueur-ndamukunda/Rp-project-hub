@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import dotenv from 'dotenv';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
@@ -7,7 +8,12 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Pool } from 'pg';
 import request from 'supertest';
 
-dotenv.config({ path: join(__dirname, '../../.env') });
+const integrationEnvPath =
+  process.env.INTEGRATION_ENV_PATH ??
+  (existsSync(join(__dirname, '../../.env.local'))
+    ? join(__dirname, '../../.env.local')
+    : join(__dirname, '../../.env'));
+dotenv.config({ path: integrationEnvPath });
 
 const url = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -15,7 +21,10 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const databaseUrl = process.env.DATABASE_URL;
 const mailpitUrl = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
 
-const hasEnv = Boolean(url && anonKey && serviceKey && databaseUrl);
+const isLocalSupabase = Boolean(url && /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url));
+const hasEnv =
+  Boolean(url && anonKey && serviceKey && databaseUrl) &&
+  (isLocalSupabase || process.env.ALLOW_HOSTED_INTEGRATION_TESTS === 'true');
 const describeIntegration = hasEnv ? describe : describe.skip;
 
 const EEE_DEPARTMENT_ID = '20000000-0000-0000-0000-000000000001';
